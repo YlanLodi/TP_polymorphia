@@ -20,6 +20,12 @@ public class Arme extends Objet {
         this.type = tp;
     }
     
+    public Arme(Arme armeACopier) {
+        super(armeACopier);
+        this.atkValue = armeACopier.atkValue;
+        this.type = armeACopier.type;
+    }
+    
     public int getAtkValue(){
         return this.atkValue;
     }

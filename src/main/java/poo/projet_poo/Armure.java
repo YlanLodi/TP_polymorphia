@@ -27,6 +27,11 @@ public class Armure extends Objet {
         this.defValue = val;
     }
     
+    public Armure(Armure armureACopier) {
+        super(armureACopier);
+        this.defValue = armureACopier.defValue;
+    }
+    
     public int getDefVal(){
         return this.defValue;
     }

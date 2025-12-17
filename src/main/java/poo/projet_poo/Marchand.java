@@ -83,7 +83,7 @@ public class Marchand extends Personnage {
             }
         }
     }
-    
+        
     @Override
     public int encaisser(int value){
         System.out.println("action impossible");
@@ -92,20 +92,43 @@ public class Marchand extends Personnage {
     
     @Override
     public void removeHp(int qtt){
-    }
-    
-    public void displayShop() {
-    System.out.println("--------------------------------------------------------------");
-    System.out.println("                  Objets du marchand                          ");
-    System.out.println("--------------------------------------------------------------");
+        }
 
-    for (int i = 0; i < this.objects.size(); i++) {
-        Objet obj = this.objects.get(i);
-        System.out.print(i + 1 + ". ");
-        obj.printCarac();
+        public void displayShop() {
+        System.out.println("--------------------------------------------------------------");
+        System.out.println("                  Objets du marchand                          ");
+        System.out.println("--------------------------------------------------------------");
+
+        for (int i = 0; i < this.objects.size(); i++) {
+            Objet obj = this.objects.get(i);
+            System.out.print(i + 1 + ". ");
+            obj.printCarac();
+        }
+
+        System.out.println("--------------------------------------------------------------");
+    }
+        
+    public void setInventory(ArrayList<Objet> inv){
+        this.objects = new ArrayList<>();
+        for (Objet obj : inv) {
+
+            if (obj instanceof Arme) {
+                this.objects.add(new Arme((Arme) obj));
+
+            } else if (obj instanceof Armure) {
+                this.objects.add(new Armure((Armure) obj));
+
+            } else if (obj instanceof Sort) {
+                this.objects.add(new Sort((Sort) obj));
+
+            } else if (obj instanceof Potion) {
+                this.objects.add(new Sort((Sort) obj));
+
+            } else if (obj instanceof Materia) {
+                this.objects.add(new Sort((Sort) obj));
+            } 
+        }
     }
 
-    System.out.println("--------------------------------------------------------------");
-}
 
 }

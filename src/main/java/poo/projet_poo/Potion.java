@@ -4,11 +4,13 @@
  */
 package poo.projet_poo;
 
+import java.io.Serializable;
+
 /**
  *
  * @author ylanl
  */
-public class Potion extends Objet {
+public class Potion extends Objet implements Serializable {
 
     
     private int hpRestore;
@@ -24,6 +26,11 @@ public class Potion extends Objet {
         }
         super(tmp, prix);
         this.hpRestore = val;
+    }
+    
+    public Potion(Potion potionACopier){
+        super(potionACopier);
+        this.hpRestore = potionACopier.hpRestore;
     }
     
     

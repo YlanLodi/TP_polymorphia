@@ -39,6 +39,12 @@ public class Sort extends Objet {
         this.value = val;
     }
     
+    public Sort(Sort sortACopier){
+        super(sortACopier);
+        this.isOffensif = sortACopier.isOffensif;
+        this.value = sortACopier.value;
+    }
+    
 
     public boolean isSortOffensif(){
         return this.isOffensif;

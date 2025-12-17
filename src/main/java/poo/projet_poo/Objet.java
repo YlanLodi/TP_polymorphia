@@ -18,6 +18,11 @@ public abstract class Objet {
         this.price = prix;
     }
     
+    public Objet(Objet objACopier) {
+        this.name = objACopier.name;
+        this.price = objACopier.price;
+    }
+    
     public String getName(){
         return this.name;
     }

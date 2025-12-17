@@ -4,11 +4,13 @@
  */
 package poo.projet_poo;
 
+import java.io.Serializable;
+
 /**
  *
  * @author ylanl
  */
-public abstract class Personnage extends Entite {
+public abstract class Personnage extends Entite  implements Serializable {
     protected String name;
     
 }
