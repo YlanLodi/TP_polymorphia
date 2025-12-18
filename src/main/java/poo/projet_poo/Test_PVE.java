@@ -259,7 +259,7 @@ public class Test_PVE {
     public static void horsCombat(Hero hero, Marchand marchand) {
         //Actions realisable avant le 1er combat et entre chaques combats
         marchand.generateInventory();
-        Scanner sc = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in) ;
         boolean quitter = false;
 
         while (!quitter) {
@@ -452,7 +452,7 @@ public class Test_PVE {
                         System.out.print("Armure equipee : ");
                         hero.getArmureEquipee().printCarac();
                     } else {
-                        System.out.println("Aucune arme actuellement equipee :");
+                        System.out.println("Aucune armure actuellement equipee :");
                     }
                     
                     System.out.println();

@@ -15,10 +15,6 @@ public class Hero extends Personnage {
     
     private int maxHp;
     
-    private int atkValue; 
-    
-    private int defValue;
-    
     private int intcoins;
     
     private ArrayList<Objet> inventory;

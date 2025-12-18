@@ -6,15 +6,14 @@ package poo.projet_poo;
 
 import java.io.*;
 import java.net.*;
-import java.util.HashSet;
 import java.util.Random;
-import java.util.Set;
+import java.util.ArrayList;
 
 /**
  *
  * @author ylanl
  */
-public class Serveur {
+public class Serveur implements Runnable {
     private ServerSocket serverSocket;
     private Socket client1Socket;
     private Socket client2Socket;
@@ -23,8 +22,12 @@ public class Serveur {
     private ObjectInputStream in1;
     private ObjectInputStream in2;
 
-    public Serveur() {
+    
+    @Override
+    public void run(){
+        
     }
+    
 
     public void start(int port) throws IOException, ClassNotFoundException {
         Random r = new Random();
@@ -82,18 +85,166 @@ public class Serveur {
         }
     }
 
-    private void horsCombat(Hero hero1, Hero hero2) throws IOException {
+    private void horsCombat(Hero hero1, Hero hero2) throws IOException, ClassNotFoundException {
         //Actions realisable avant le 1er combat et entre chaques combats
+        //Ajouter le fait que la phase hors combat dure un certain temps 
         try{
             Marchand marchand1 = new Marchand("marchand1");
             Marchand marchand2 = new Marchand("marchand2");
             marchand1.generateInventory();
             marchand2.setInventory(marchand1.getObjects());
 
-            out1.writeObject(hero1);
-            out2.writeObject(hero2);
             
-            //déroulé commme pour testPVE
+            
+            
+            long temps_depart = System.currentTimeMillis();
+            long duree = 180000;
+            boolean fini = false;
+            while((temps_depart - System.currentTimeMillis()) < duree || fini){
+                //  thread par jour pour la phase de préparation
+                
+                
+            }
+            //récupération des actions
+            
+        } catch(Error e){
+            e.printStackTrace();
+        }
+        
+    }
+    
+    private void horsCombatParralle(ObjectOutputStream out, ObjectInputStream in, Hero hero, Marchand marchand) throws IOException, ClassNotFoundException {
+        //Actions realisable avant le 1er combat et entre chaques combats
+        //Ajouter le fait que la phase hors combat dure un certain temps 
+        try{
+            out1.writeObject(hero);
+            
+            out1.writeObject(marchand);
+            
+            long temps_depart = System.currentTimeMillis();
+            long duree = 180000;
+            boolean fini = false;
+            while((temps_depart - System.currentTimeMillis()) < duree || fini){
+                int action = (int) in1.readObject();
+                switch(action){
+                    case 1:
+                        int objSelected = (int) in1.readObject();
+                        if (objSelected < marchand.getObjects().size()) {
+                            Objet objet = marchand.getObjects().get(objSelected);
+                            if (hero.getIntcoins() >= objet.getPrice()) {
+                                hero.addObject(objet);
+                                hero.removeIntcoins(objet.getPrice());
+                                marchand.getObjects().remove(objSelected);
+                                out.writeObject("ACHAT_SUCCES");
+                                out.writeObject(hero);
+                                out.writeObject(marchand);
+                            } else {
+                                out.writeObject("PAS_ASSEZ_INTCOINS");
+                            }        
+                        } else {
+                            out.writeObject("COMMANDE_INVALIDE");
+                        }
+                                            
+                        break;
+                        
+                    case 2:
+                        int potionSelected = (int) in1.readObject() - 1;
+                        
+                        ArrayList<Potion> potions = new ArrayList<>();
+                        for (Objet obj : hero.getInventory()) {
+                            if (obj instanceof Potion) potions.add((Potion) obj);
+                        }
+                        if (potionSelected < potions.size() && potionSelected > 0) {
+                            hero.utiliserPotion(potions.get(potionSelected));
+                            hero.getInventory().remove(potions.get(potionSelected));
+                            out.writeObject("CONSO_POTION_OK");
+                            out.writeObject(hero);
+                            out.writeObject(marchand);
+                        } else {
+                            out.writeObject("COMMANDE_INVALIDE");
+                        }                        
+                        break;
+                        
+                    case 3:
+                        int armSelected = (int) in1.readObject() - 1;
+
+                        ArrayList<Materia> materias = new ArrayList<>();
+                        for (Objet obj : hero.getInventory()) {
+                            if(obj instanceof Materia) {
+                                materias.add((Materia) obj);
+                            }
+                        }
+                        
+                        if(materias.size() < 0){
+                            out.writeObject("COMMANDE_INVALIDE");
+                            break;
+                        }
+                        
+                        ArrayList<Objet> inv = new ArrayList<>();
+                        for (Objet obj : hero.getInventory()) {
+                            if(obj instanceof Arme || obj instanceof Armure){
+                                inv.add(obj);
+                            }
+                        }
+                        
+                        if(armSelected < inv.size() && armSelected > 0){
+                            Objet obj = inv.get(armSelected);
+                            Materia mat = materias.get(0);
+                            hero.getInventory().remove(mat);
+                            if (obj instanceof Arme) {
+                                ((Arme) obj).upgradeWeapon();
+                            } else if (obj instanceof Armure) {
+                                ((Armure) obj).upgradeArmor();
+                            }
+                            out.writeObject("UPGRADE_OK");
+                            out.writeObject(hero);
+                            out.writeObject(marchand);
+                        } else {
+                            out.writeObject("COMMANDE_INVALIDE");
+                        }                   
+                                                
+                        break;
+                    case(4):
+                        //Consultation de l'inventaire, ne rien faire
+                        break;
+                    case(5):
+                        int equipSelection = (int) in1.readObject() - 1;
+                        
+                        ArrayList<Arme> armes = new ArrayList<>();
+                        ArrayList<Armure> armures = new ArrayList<>();
+
+                        for (Objet obj : hero.getInventory()) {
+                            if (obj instanceof Arme) armes.add((Arme) obj);
+                            else if (obj instanceof Armure) armures.add((Armure) obj);
+                        }
+                        
+                        if(equipSelection < 0){
+                            out.writeObject("COMMANDE_INVALIDE");
+                            break;
+                        }
+                        
+                        if(equipSelection >= armes.size()){
+                            if(equipSelection > armes.size() + armures.size() -1){
+                                out.writeObject("COMMANDE_INVALIDE");
+                                break;
+                            } else {
+                                Arme armeChoisie = armes.get(equipSelection + armes.size() - 1);
+                                hero.setArmeEquipee(armeChoisie);
+                            }
+                        } else {
+                            Armure armureChoisie = armures.get(armes.size() - 1);
+                            hero.setArmureEquipee(armureChoisie);
+                        }
+                        out.writeObject("UPGRADE_OK");
+                        out.writeObject(hero);
+                        out.writeObject(marchand);
+                        break;
+                    case(6):
+                        fini = true;
+                        break;
+                }
+            }
+            
         } catch(IOException e){
             e.printStackTrace();
         }

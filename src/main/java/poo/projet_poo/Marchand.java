@@ -126,6 +126,7 @@ public class Marchand extends Personnage {
 
             } else if (obj instanceof Materia) {
                 this.objects.add(new Sort((Sort) obj));
+
             } 
         }
     }
